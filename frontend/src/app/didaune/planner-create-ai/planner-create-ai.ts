@@ -45,6 +45,7 @@ function restoreDraft(): PlannerDraft {
   imports: [FormsModule, RouterLink, PlannerTripForm],
   host: { class: 'didaune-ui' },
   templateUrl: './planner-create-ai.html',
+  styleUrl: './planner-create-ai.css',
   styles: [`
     :host { display: block; }
     .custom-shadow { box-shadow: 0 10px 40px -10px rgb(0 0 0 / 5%); }
@@ -73,8 +74,6 @@ function restoreDraft(): PlannerDraft {
     .ai-local { display: flex; min-height: 44px; align-items: center; gap: 8px; }
     .ai-local input { width: 18px; height: 18px; flex: none; accent-color: #c2410c; }
     .ai-cta { border: 0; color: #fff; min-height: 44px; }
-    .ai-stop-list { list-style: decimal; padding-inline-start: 1.5rem; }
-    .ai-stop-list li + li { margin-top: 0.75rem; }
     @media (min-width: 1050px) {
       .planner-grid { grid-template-columns: minmax(0, 1fr) minmax(21rem, min(45%, 30rem)); }
     }
@@ -106,13 +105,30 @@ export class PlannerCreateAi {
     const result = this.candidate();
     return result?.form === this.form() ? result : null;
   });
+  readonly previewDays = computed(() => {
+    const result = this.preview();
+    if (!result) return [];
+
+    const days = new Map<string, { place: PlannerPreview['places'][number]; time?: string }[]>();
+    for (const [index, place] of result.places.entries()) {
+      const point = result.points[index];
+      const date = point?.date || result.form.startDate;
+      const stop = { place, time: point?.time };
+      const stops = days.get(date);
+      if (stops) stops.push(stop);
+      else days.set(date, [stop]);
+    }
+    return Array.from(days, ([date, stops]) => ({ date, stops }));
+  });
   readonly catalogChanged = computed(() => {
     const result = this.preview();
     if (!result) return false;
     const live = this.store.places();
     return result.points.some(point => !live.some(place => place.id === point.placeId && !place.demoChange?.status));
   });
-  private readonly formatter = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+  private readonly formatter = new Intl.DateTimeFormat('vi-VN', {
+    weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
+  });
   private readonly numberFormatter = new Intl.NumberFormat('vi-VN');
 
   constructor() {

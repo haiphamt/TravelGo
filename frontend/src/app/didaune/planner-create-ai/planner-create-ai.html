@@ -170,29 +170,54 @@
     <p class="mt-6" role="status">Đã lưu lịch trình. <a class="text-button" routerLink="/lich-trinh/chinh-sua">Mở trình chỉnh sửa</a></p>
   }
   @if (!committed() && preview(); as result) {
-    <section class="custom-shadow mt-6 rounded-3xl border border-white bg-white p-5" aria-labelledby="planner-ai-preview">
-      <h2 #previewHeading id="planner-ai-preview" tabindex="-1" class="text-xl font-black text-slate-800">Xem trước lịch trình</h2>
-      @if (result.notice) { <p class="mt-2 text-sm text-slate-600">{{ result.notice }}</p> }
-      <p class="mt-2 text-sm text-slate-600">{{ result.places.length }}/{{ result.form.count }} điểm phù hợp. Giờ ghé là mốc dự kiến để bạn chỉnh sửa.</p>
-      <ol class="ai-stop-list my-4 text-sm text-slate-700">
-        @for (place of result.places; track place.id; let index = $index) {
-          <li>
-            <strong>{{ place.name }}</strong>
-            <p class="m-0 text-slate-600">{{ place.area }} @if (place.local) { · Góc Địa Phương }</p>
-            <span>{{ dateLabel(result.points[index].date || result.form.startDate) }} · {{ result.points[index].time }}</span>
-          </li>
+    <section class="trip-preview" aria-labelledby="planner-ai-preview">
+      <header class="trip-preview__header">
+        <div class="trip-preview__intro">
+          <span class="trip-preview__route-icon" aria-hidden="true"><i class="fa-solid fa-route"></i></span>
+          <div>
+            <h2 #previewHeading id="planner-ai-preview" tabindex="-1">Xem trước lịch trình</h2>
+            <p class="trip-preview__name">{{ result.form.tripTitle.trim() }}</p>
+          </div>
+        </div>
+        <p class="trip-preview__count"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ result.places.length }}/{{ result.form.count }} điểm phù hợp</p>
+      </header>
+
+      <div class="trip-preview__body">
+        <p class="trip-preview__note">{{ result.notice || 'Giờ ghé là mốc dự kiến.' }}</p>
+        @for (day of previewDays(); track day.date) {
+          <div class="trip-preview__day">
+            <h3><i class="fa-regular fa-calendar" aria-hidden="true"></i> <time [attr.datetime]="day.date">{{ dateLabel(day.date) }}</time></h3>
+            <ol class="trip-preview__stops" role="list">
+              @for (stop of day.stops; track stop.place.id) {
+                <li class="trip-preview__stop">
+                  @if (stop.time) { <time class="trip-preview__time" [attr.datetime]="stop.time">{{ stop.time }}</time> }
+                  @else { <span class="trip-preview__time">Chưa có giờ</span> }
+                  <div class="trip-preview__place">
+                    <h4>{{ stop.place.name }}</h4>
+                    <p>{{ stop.place.area }}@if (stop.place.local) { · Góc Địa Phương }</p>
+                  </div>
+                </li>
+              }
+            </ol>
+          </div>
         }
-      </ol>
-      @if (result.unmatched.length) { <p class="text-sm text-slate-600">Chưa tìm được điểm phù hợp cho {{ result.unmatched.join(', ') }}.</p> }
-      @if (result.budget !== null) {
-        <p class="text-sm text-slate-700">Ngân sách nhập cho cả nhóm quy đổi thành <strong>{{ amountLabel(result.budget) }} đồng/người</strong>, làm tròn xuống đến đồng.</p>
-      }
-      <p class="text-sm text-slate-600">Lưu để mở trình chỉnh sửa ngày giờ, thứ tự và ghi chú.</p>
-      @if (catalogChanged()) { <p class="text-sm text-red-700" role="alert">Một điểm ghé đã thay đổi. Hãy tạo lại gợi ý.</p> }
-      @if (error()) { <p class="text-sm text-red-700" role="alert">{{ error() }}</p> }
-      <button class="button primary" type="button" (click)="savePreview()" [disabled]="!store.ready() || saving() || coverReading() || catalogChanged() || store.catalogStatus() !== 'ready'">
-        {{ saving() ? 'Đang lưu…' : 'Lưu lịch trình và chỉnh sửa' }}
-      </button>
+        @if (result.unmatched.length) { <p class="trip-preview__alert"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Chưa tìm được điểm phù hợp cho {{ result.unmatched.join(', ') }}.</p> }
+        @if (catalogChanged()) { <p class="trip-preview__alert trip-preview__alert--error" role="alert">Một điểm ghé đã thay đổi. Hãy tạo lại gợi ý.</p> }
+        @if (error()) { <p class="trip-preview__alert trip-preview__alert--error" role="alert">{{ error() }}</p> }
+      </div>
+
+      <footer class="trip-preview__footer">
+        @if (result.budget !== null && result.form.estimatedBudget !== null) {
+          <div class="trip-preview__budget">
+            <span>Ngân sách dự kiến</span>
+            <p><strong>{{ amountLabel(result.budget) }} đ/người</strong></p>
+            <span>Tổng {{ amountLabel(result.form.estimatedBudget) }} đ cho {{ result.form.peopleCount }} người</span>
+          </div>
+        }
+        <button class="button primary trip-preview__save" type="button" (click)="savePreview()" [disabled]="!store.ready() || saving() || coverReading() || catalogChanged() || store.catalogStatus() !== 'ready'">
+          {{ saving() ? 'Đang lưu…' : 'Lưu lịch trình và chỉnh sửa' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </button>
+      </footer>
     </section>
   }
 </div>
