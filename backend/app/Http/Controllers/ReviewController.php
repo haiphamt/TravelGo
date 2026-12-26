@@ -7,6 +7,7 @@ use App\Models\Place;
 use App\Models\Review;
 use App\Models\ReviewPhoto;
 use App\Models\User;
+use App\Services\Moderation\ModerationWorkflow;
 use App\Services\ReviewImages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,8 @@ use Throwable;
 
 class ReviewController extends Controller
 {
+    public function __construct(private ModerationWorkflow $moderation) {}
+
     public function index(Request $request): JsonResponse
     {
         $input = $request->validate([
@@ -30,8 +33,12 @@ class ReviewController extends Controller
         $summary = (clone $visible)->selectRaw('COUNT(*) AS count, AVG(rating) AS average')->first();
         $page = $visible->with(['user', 'place', 'photos'])->orderByDesc('id')->paginate((int) ($input['per_page'] ?? 10));
 
+        $replies = $this->moderation->visibleReplies($page->items());
+        $reviews = $page->getCollection()->map(fn (Review $review) => (new ReviewResource($review))
+            ->withReply($replies[$review->id] ?? null)->resolve($request));
+
         return response()->json([
-            'data' => ReviewResource::collection($page->items())->resolve($request),
+            'data' => $reviews,
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()],
             'summary' => ['count' => (int) $summary->count, 'average' => $summary->average === null ? null : round((float) $summary->average, 2)],
         ])->header('Cache-Control', 'private, no-store');
@@ -43,7 +50,7 @@ class ReviewController extends Controller
         $place = Place::query()->where('public_id', $input['placeId'])->firstOrFail();
         $review = Review::query()->where('place_id', $place->id)->where('user_id', $request->user()->id)->with(['user', 'place', 'photos'])->first();
 
-        return response()->json(['data' => $review ? (new ReviewResource($review))->withHiddenPhotos()->resolve($request) : null])
+        return response()->json(['data' => $review ? $this->ownResource($review)->resolve($request) : null])
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -138,8 +145,15 @@ class ReviewController extends Controller
         }
         Storage::disk('local')->delete($removed);
 
-        return response()->json(['data' => (new ReviewResource($review->load(['user', 'place', 'photos'])))->withHiddenPhotos()->resolve($request)])
+        return response()->json(['data' => $this->ownResource($review->load(['user', 'place', 'photos']))->resolve($request)])
             ->header('Cache-Control', 'private, no-store');
+    }
+
+    private function ownResource(Review $review): ReviewResource
+    {
+        $replies = $this->moderation->visibleReplies([$review]);
+
+        return (new ReviewResource($review))->withReply($replies[$review->id] ?? null)->withHiddenPhotos();
     }
 
     public function destroy(Request $request, Review $review): JsonResponse

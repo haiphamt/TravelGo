@@ -149,17 +149,32 @@ class ModerationWorkflow
         }, 3);
     }
 
-    public function visibleReply(object $review): ?array
+    public function visibleReplies(iterable $reviews): array
     {
-        if ($review->hidden_at !== null) {
-            return null;
+        $visible = collect($reviews)->reject(fn ($review) => $review->hidden_at !== null)->keyBy('id');
+        if ($visible->isEmpty()) {
+            return [];
         }
-        $reply = DB::table('owner_replies')->join('ownership_grants', function ($join) use ($review) {
-            $join->on('ownership_grants.user_id', '=', 'owner_replies.user_id')->where('ownership_grants.place_id', $review->place_id)->whereNull('revoked_at');
-        })->where('review_id', $review->id)->where('review_version', CarbonImmutable::parse($review->updated_at, 'UTC')->toISOString())
-            ->first(['owner_replies.text', 'owner_replies.updated_at']);
 
-        return $reply ? ['text' => $reply->text, 'updatedAt' => CarbonImmutable::parse($reply->updated_at, 'UTC')->toISOString()] : null;
+        $replies = DB::table('owner_replies')
+            ->join('reviews', 'reviews.id', '=', 'owner_replies.review_id')
+            ->join('ownership_grants', function ($join) {
+                $join->on('ownership_grants.user_id', '=', 'owner_replies.user_id')
+                    ->on('ownership_grants.place_id', '=', 'reviews.place_id')->whereNull('ownership_grants.revoked_at');
+            })
+            ->whereNull('reviews.hidden_at')
+            ->whereIn('owner_replies.review_id', $visible->keys())
+            ->get(['owner_replies.review_id', 'owner_replies.review_version', 'owner_replies.text', 'owner_replies.updated_at']);
+
+        $result = [];
+        foreach ($replies as $reply) {
+            $review = $visible[$reply->review_id];
+            if ($reply->review_version === CarbonImmutable::parse($review->updated_at, 'UTC')->toISOString()) {
+                $result[$reply->review_id] = ['text' => $reply->text, 'updatedAt' => CarbonImmutable::parse($reply->updated_at, 'UTC')->toISOString()];
+            }
+        }
+
+        return $result;
     }
 
     private function review(int $placeId, int $reviewId, string $version, ?int $photoId = null): object
