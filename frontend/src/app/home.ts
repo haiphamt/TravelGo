@@ -1,3 +1,4 @@
+import { PlaceCover } from "./place-cover";
 import { afterNextRender, Component, computed, effect, inject, Injector, input, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import type { Category, Place, PlaceFacet } from "./data";
@@ -39,7 +40,7 @@ const voucherPreviews = [
 // Template and quick menu adapted from Didaune features/home at 04597f6.
 @Component({
   standalone: true,
-  imports: [RouterLink, PlaceCard],
+  imports: [RouterLink, PlaceCard, PlaceCover],
   host: { class: "didaune-ui didaune-home" },
   templateUrl: "./home.html",
   styleUrl: "./home.css",

@@ -40,10 +40,7 @@
       @if (selected(); as place) {
         <section class="map-chosen rounded-3xl border border-slate-200 bg-white/95 p-4 shadow-lg" [class.map-chosen-overlay]="mapReady() && hasCoordinates(place) && selectedMatches()" aria-labelledby="map-selection-title">
           <div class="flex items-start gap-3">
-            <div class="map-photo h-16 w-16 shrink-0 rounded-2xl bg-slate-100">
-              <i class="fa-regular fa-image" aria-hidden="true"></i>
-              @if (place.image) { <img [src]="place.image" alt="" [hidden]="selectedPhotoFailed()" (load)="selectedPhotoFailed.set(false)" (error)="selectedPhotoFailed.set(true)" /> }
-            </div>
+            <tg-place-cover [place]="place" [compact]="true" class="h-16 w-16 shrink-0 rounded-2xl" />
             <div class="min-w-0 flex-1">
               <h2 #selectionHeading id="map-selection-title" class="mb-1 mt-0 text-sm font-bold leading-snug text-slate-900" tabindex="-1">{{ place.name }}</h2>
               <p class="m-0 line-clamp-2 text-xs text-slate-600">{{ place.area }}</p>
@@ -152,10 +149,7 @@
         @for (place of visible(); track place.id) {
           <article class="map-result-card rounded-[28px] border border-slate-100 bg-white p-4 shadow-sm" [class.map-result-selected]="selectedId() === place.id">
             <div class="flex gap-4">
-              <div class="map-photo h-24 w-24 shrink-0 rounded-2xl bg-slate-100">
-                <i class="fa-regular fa-image" aria-hidden="true"></i>
-                @if (place.image) { <img #photo [src]="place.image" alt="" loading="lazy" (load)="photo.hidden = false" (error)="photo.hidden = true" /> }
-              </div>
+              <tg-place-cover [place]="place" [compact]="true" class="h-24 w-24 shrink-0 rounded-2xl" />
               <div class="min-w-0 flex-1">
                 <h3 class="m-0 text-lg font-bold leading-snug text-slate-900">
                   <button type="button" class="map-result-select line-clamp-2 text-left hover:text-orange-700" [attr.aria-label]="'Chọn ' + place.name + ' trên bản đồ'" [attr.aria-pressed]="selectedId() === place.id" (click)="selectPlace(place)">{{ place.name }}</button>

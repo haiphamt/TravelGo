@@ -158,24 +158,6 @@
   margin: 0;
 }
 
-.map-photo {
-  position: relative;
-  display: grid;
-  overflow: hidden;
-  place-items: center;
-  color: #64748b;
-}
-
-.map-photo img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.map-photo img[hidden] {
-  display: none;
-}
 
 .map-results {
   display: grid;

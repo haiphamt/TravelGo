@@ -1,3 +1,4 @@
+import { PlaceCover } from "./place-cover";
 import { Component, computed, effect, inject, signal, untracked } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { DatePipe } from "@angular/common";
@@ -16,7 +17,7 @@ const osmCatalogDescription = /^Địa điểm (?:cà phê|ăn uống|đồ uố
 
 @Component({
   standalone: true,
-  imports: [RouterLink, Icon, DatePipe, PhotoGallery],
+  imports: [RouterLink, Icon, DatePipe, PhotoGallery, PlaceCover],
   templateUrl: "./detail.html",
   styleUrl: "./detail.css",
   host: { class: "didaune-ui" },

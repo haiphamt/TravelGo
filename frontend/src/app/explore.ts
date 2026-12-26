@@ -1,3 +1,4 @@
+import { PlaceCover } from "./place-cover";
 import { NgTemplateOutlet } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
@@ -29,7 +30,7 @@ const districtOrder = new Intl.Collator("vi", { numeric: true });
 
 @Component({
   standalone: true,
-  imports: [RouterLink, FormsModule, NgTemplateOutlet, Icon, PlaceCard],
+  imports: [RouterLink, FormsModule, NgTemplateOutlet, Icon, PlaceCard, PlaceCover],
   templateUrl: "./explore.html",
   host: { class: "didaune-ui" },
 })
@@ -50,7 +51,6 @@ export class Explore {
   readonly categoryLabels = Object.fromEntries(CATEGORIES.map(category => [category.id, category.name]));
   readonly facetLabels = FACET_LABELS;
   readonly money = money;
-  readonly failedFavoritePhotos = signal<ReadonlySet<string>>(new Set());
   readonly activeChip = "border-slate-900 bg-slate-900 text-white";
   readonly idleChip = "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50";
   readonly quickFacets = computed(() => [
@@ -132,10 +132,6 @@ export class Explore {
 
   favoriteMapParams(id: string) {
     return { ...this.mapParams(), place: id };
-  }
-
-  markFavoritePhotoFailed(src: string) {
-    this.failedFavoritePhotos.update(failed => new Set(failed).add(src));
   }
 
   constructor() {

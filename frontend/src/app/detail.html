@@ -12,6 +12,10 @@
       </a>
       @if (place.images.length) {
         <tg-photo-gallery [images]="place.images" [name]="place.name" [credit]="place.photoCredit" />
+      } @else if (place.image) {
+        <tg-photo-gallery [images]="[place.image]" [name]="place.name" [credit]="place.photoCredit" />
+      } @else {
+        <tg-place-cover [place]="place" class="h-44 rounded-[20px] sm:h-[260px]" />
       }
       @if (place.photoSource; as photo) {
         <p class="photo-source-links">

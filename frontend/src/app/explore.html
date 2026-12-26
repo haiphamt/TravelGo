@@ -340,15 +340,7 @@
           @for (place of group.places; track place.id) {
             <article class="favorite-row group relative min-w-0 rounded-3xl bg-slate-50 p-3 transition hover:bg-orange-50 sm:p-4">
               <div class="flex items-start gap-3">
-                @if (place.image && !failedFavoritePhotos().has(place.image)) {
-                  <img [src]="place.image" alt="" loading="lazy" (error)="markFavoritePhotoFailed(place.image)"
-                    class="h-[76px] w-[76px] shrink-0 rounded-2xl object-cover sm:h-[88px] sm:w-[88px]" />
-                } @else {
-                  <div class="flex h-[76px] w-[76px] shrink-0 flex-col items-center justify-center gap-1 rounded-2xl bg-slate-100 px-1 text-center text-[11px] leading-tight text-slate-600 sm:h-[88px] sm:w-[88px]">
-                    <i class="fa-regular fa-image text-base" aria-hidden="true"></i>
-                    <span>{{ place.image ? 'Ảnh chưa tải được' : 'Chưa có ảnh từ nguồn' }}</span>
-                  </div>
-                }
+                <tg-place-cover [place]="place" [compact]="true" class="h-[76px] w-[76px] shrink-0 rounded-2xl sm:h-[88px] sm:w-[88px]" />
                 <div class="min-w-0 flex-1">
                   <h4 class="mb-1 break-words pr-9 text-base font-bold leading-tight text-slate-900 group-hover:text-orange-800">
                     <a [routerLink]="['/dia-diem', place.id]" [queryParams]="cardContext()"

@@ -1,3 +1,4 @@
+import { PlaceCover } from "./place-cover";
 import { AfterViewInit, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from "@angular/core";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { FormsModule } from "@angular/forms";
@@ -23,7 +24,7 @@ const CATEGORY_ICONS: Record<Category, string> = {
 // Didaune MapPage at 04597f6, backed by the TravelGo catalog and URL context.
 @Component({
   standalone: true,
-  imports: [RouterLink, FormsModule, Icon],
+  imports: [RouterLink, FormsModule, Icon, PlaceCover],
   templateUrl: "./map-page.html",
   styleUrl: "./map-page.css",
   host: { class: "didaune-ui" },
@@ -51,7 +52,6 @@ export class MapPage implements AfterViewInit {
   page = signal(0);
   selectedId = signal("");
   originLocal = signal(false);
-  selectedPhotoFailed = signal(false);
   mapReady = signal(false);
   mapError = signal("");
   tileStatus = signal<"loading" | "ready" | "error">("loading");
@@ -114,7 +114,6 @@ export class MapPage implements AfterViewInit {
       const page = Number(params.get("page"));
       this.page.set(Number.isSafeInteger(page) && page > 0 ? page : 0);
       const id = params.get("place") ?? "";
-      if (id !== this.selectedId()) this.selectedPhotoFailed.set(false);
       this.selectedId.set(id);
     });
     effect(() => {

@@ -154,10 +154,7 @@
             class="trending-card group min-w-[60vw] max-w-[80vw] rounded-[1.75rem] border border-slate-200 bg-white p-3 shadow-sm transition hover:border-slate-100 hover:shadow-lg sm:min-w-[340px] sm:max-w-[340px] lg:min-w-0 lg:max-w-none lg:p-4">
             <div class="flex flex-col gap-3 sm:flex-row sm:gap-4">
               <div class="relative shrink-0">
-                @if (place.image) {
-                  <img [src]="place.image" alt="" loading="lazy"
-                    class="aspect-[16/9] w-full rounded-[1rem] bg-slate-100 object-cover sm:h-28 sm:w-28 sm:aspect-square sm:rounded-2xl lg:h-32 lg:w-32" />
-                }
+                <tg-place-cover [place]="place" class="aspect-[16/9] w-full rounded-[1rem] sm:h-28 sm:w-28 sm:aspect-square sm:rounded-2xl lg:h-32 lg:w-32" />
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -226,13 +223,7 @@
           @for (place of interestedPlaces(); track place.id) {
             <a [routerLink]="['/dia-diem', place.id]" [queryParams]="{ from: '/yeu-thich' }"
               class="interest-card group">
-              <span class="interest-photo" aria-hidden="true">
-                <i class="fa-solid fa-map-location-dot"></i>
-                @if (place.image) {
-                  <img #interestImage [src]="place.image" alt="" loading="lazy"
-                    (load)="interestImage.hidden = false" (error)="interestImage.hidden = true" />
-                }
-              </span>
+              <tg-place-cover [place]="place" [compact]="true" class="interest-photo" />
               <div class="min-w-0">
                 <h3 class="line-clamp-2 text-base font-bold text-slate-900 group-hover:text-primary">{{ place.name }}</h3>
                 <p class="mt-1 line-clamp-2 text-xs text-slate-500">{{ place.area }}</p>
