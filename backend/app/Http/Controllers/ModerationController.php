@@ -179,7 +179,8 @@ class ModerationController extends Controller
 
         $review = $item->kind === 'report' ? DB::table('reviews')->where('id', $item->payload['reviewId'])->where('place_id', $item->place_id)->whereNull('hidden_at')->first() : null;
 
-        $currentReview = $review ? $this->reviewResource($review, $item->public_place_id) : null;
+        $replies = $review ? $this->workflow->visibleReplies([$review]) : [];
+        $currentReview = $review ? $this->reviewResource($review, $item->public_place_id, $replies[$review->id] ?? null) : null;
         $photoIndex = isset($item->payload['photoId']) && $currentReview ? array_search((string) $item->payload['photoId'], $currentReview['photoIds'], true) : false;
 
         return [...$item->payload, ...($photoIndex !== false ? ['photoIndex' => $photoIndex] : []), 'id' => $item->id, 'placeId' => $item->public_place_id, 'actor' => $item->actor,
