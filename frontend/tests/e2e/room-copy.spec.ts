@@ -5,7 +5,9 @@ const catalog = JSON.parse(readFileSync(new URL('./fixtures/catalog.json', impor
 const places = catalog.places as { id: string; name: string }[];
 
 async function configure(context: BrowserContext) {
-  await context.route('**/itinerary-config.json', route => route.fulfill({ json: { storage: 'api' } }));
+  // Exercise the shipped configuration so a demo-only build cannot pass this test.
+  const config = await context.request.get('/itinerary-config.json');
+  expect((await config.json()).storage).toBe('api');
   await context.route('**/data/catalog.json', route => route.fulfill({ json: catalog }));
 }
 

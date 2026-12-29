@@ -72,7 +72,7 @@ Trả `{data: {points, unmatched, source: "ai-demo", notice}}`; `notice` ghi rõ
 
 Giữ nguyên bố cục, CSS, ảnh và hai lối tạo. Chỉ đổi liên kết dữ liệu; template danh sách thêm thông báo lỗi ở vùng trạng thái có sẵn, template AI thêm nhãn mô phỏng. Các câu mô tả lưu trên trình duyệt ở sidebar và trình chỉnh sửa đổi theo chế độ lưu để không nói sai khi đang dùng tài khoản. Backend adapter xử lý session, CSRF, lỗi quyền, version và timeout 20 giây. Khi lưu lỗi, form/sessionStorage giữ bản nháp; không tự lưu thành công vào demo để che lỗi API. Thông báo 422 ưu tiên lỗi của trường cần sửa.
 
-`frontend/public/itinerary-config.json` mặc định `{"storage":"demo"}` để giao diện đã bàn giao tiếp tục chạy khi auth và danh mục server chưa sẵn sàng. Đổi thành `{"storage":"api"}` rồi reload để bật API. Chế độ API bỏ qua lịch trình demo cũ, không tự nhập demo sang tài khoản và không ghi lịch trình tài khoản vào IndexedDB dùng chung. Đổi tài khoản trong lúc form mở sẽ chặn lần lưu cho đến khi reload.
+`frontend/public/itinerary-config.json` mặc định `{"storage":"api"}` để lưu lịch trình theo tài khoản. Chỉ dùng `{"storage":"demo"}` khi thử lưu cục bộ. Chế độ này không hỗ trợ sao chép từ phòng trực tuyến. Chế độ API bỏ qua lịch trình demo cũ, không tự nhập demo sang tài khoản và không ghi lịch trình tài khoản vào IndexedDB dùng chung. Đổi tài khoản trong lúc form mở sẽ chặn lần lưu cho đến khi reload.
 
 Chạy `php artisan serve --host=127.0.0.1 --port=8000` trong `backend/`, sau đó `npm start` trong `frontend/`. Proxy `/api` chuyển về backend; dùng cùng hostname `127.0.0.1`. Cấu hình production cần reverse proxy cùng origin hoặc hợp đồng CORS/cookie do nhóm thống nhất. `.env`/`.env.testing` chỉ dùng cục bộ như `backend/README.md`.
 

@@ -30,7 +30,7 @@ Thông tin đã lưu có thể khác hồ sơ hiện tại. Sao chép giữ snap
 
 Chạy `php artisan migrate` sau khi có migration places, itineraries và trip_rooms. Migration mới thêm cột nullable `itinerary_stops.kept_revision` và bảng `itinerary_room_copies`; không sửa/xóa các lịch trình đã lưu. Dấu sao chép giữ khóa ngoại và phiên bản nguồn phòng ở máy chủ.
 
-Giữ bố cục/CSS/ảnh. Nút **Lưu một bản lịch trình cá nhân** hiện có gọi API này khi `itinerary-config.json` dùng `storage: "api"`. Lỗi không ghi một bản demo thay thế. Trước khi gửi, adapter kiểm tra phiên tài khoản và người đang thao tác trong phòng; đổi tài khoản yêu cầu tải lại. Thành công đưa bản trả về vào Lịch trình của tôi; gọi lại cùng bản không tạo dòng trùng trong danh sách. Chế độ demo mặc định vẫn được giữ trong lúc auth/danh mục thật chưa vào nhánh tích hợp.
+Giữ bố cục/CSS/ảnh. Nút **Lưu một bản lịch trình cá nhân** hiện có gọi API này khi `itinerary-config.json` dùng `storage: "api"`. Lỗi không ghi một bản demo thay thế. Trước khi gửi, adapter kiểm tra phiên tài khoản và người đang thao tác trong phòng; đổi tài khoản yêu cầu tải lại. Thành công đưa bản trả về vào Lịch trình của tôi; gọi lại cùng bản không tạo dòng trùng trong danh sách. Cấu hình mặc định dùng API cho cả phòng và lịch trình cá nhân.
 
 ## Kiểm tra
 

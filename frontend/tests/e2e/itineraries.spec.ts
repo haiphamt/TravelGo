@@ -36,7 +36,7 @@ async function dates(page: Page) {
 }
 
 test.beforeEach(async ({ context }) => {
-  await context.route('**/itinerary-config.json', route => route.fulfill({ json: { storage: 'api' } }));
+  expect((await (await context.request.get('/itinerary-config.json')).json()).storage).toBe('api');
   // Only catalog delivery is a fixture; all itinerary/auth/CSRF requests reach Laravel/MySQL.
   await context.route('**/data/catalog.json', route => route.fulfill({ json: catalog }));
   for (const account of ['a', 'b'] as const) {
