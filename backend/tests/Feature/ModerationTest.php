@@ -220,8 +220,16 @@ class ModerationTest extends TestCase
         $claim = $this->grant($owner, $place);
         $this->actingAs($owner)->putJson('/api/owner/reviews/'.$review->id.'/reply', $body)->assertOk();
         $this->assertDatabaseHas('owner_replies', ['review_id' => $review->id, 'user_id' => $owner->id, 'text' => $body['text']]);
+        $publicReviews = '/api/reviews?placeId='.urlencode($place->public_id);
+        $this->getJson($publicReviews)->assertOk()->assertJsonPath('data.0.reply.text', $body['text']);
+        DB::table('reviews')->where('id', $review->id)->update(['updated_at' => now()->addSecond()]);
+        $this->getJson($publicReviews)->assertOk()->assertJsonPath('data.0.reply', null);
         $this->putJson('/api/owner/reviews/'.$review->id.'/reply', [...$body, 'reviewVersion' => 'outdated'])->assertConflict();
+
+        $body['reviewVersion'] = CarbonImmutable::parse(DB::table('reviews')->find($review->id)->updated_at, 'UTC')->toISOString();
+        $this->putJson('/api/owner/reviews/'.$review->id.'/reply', $body)->assertOk();
         $this->actingAs($this->admin())->postJson('/api/moderation/'.$claim['id'].'/decision', $this->decision('revoked', 2))->assertOk();
+        $this->getJson($publicReviews)->assertOk()->assertJsonPath('data.0.reply', null);
         $this->actingAs($owner)->putJson('/api/owner/reviews/'.$review->id.'/reply', $body)->assertForbidden();
     }
 

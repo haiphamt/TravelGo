@@ -84,6 +84,8 @@ export class TravelStore {
   }));
   private db: IDBDatabase | undefined;
   private storageRevision = 0;
+  // Keep old browser-only trips separate from every signed-in account.
+  private localTrips = restoreTripFields(EMPTY_STATE);
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
   private queue: Promise<void> = Promise.resolve();
   constructor() {
@@ -191,12 +193,13 @@ export class TravelStore {
       });
       if (raw && typeof raw === "object") {
         const candidate = raw as DemoState;
+        this.localTrips = restoreTripFields(candidate);
         // Persisted references are not pruned against a catalog that may still be loading.
         // This namespace does not import reviews from the old invented-place prototype.
         this.state.set({
           favorites: [],
           reviews: [],
-          ...restoreTripFields(this.itineraryApi ? structuredClone(EMPTY_STATE) : candidate),
+          ...(this.itineraryApi ? restoreTripFields(EMPTY_STATE) : this.localTrips),
           roomState: restoreRoomState(candidate.roomState),
           workflow: restoreWorkflow(candidate.workflow),
         });
@@ -206,7 +209,10 @@ export class TravelStore {
         "Trình duyệt chưa cho phép lưu bản dùng thử. Hãy bật lưu trữ của trang rồi tải lại.",
       );
     } finally {
-      await this.refreshItineraries();
+      if (this.itineraryApi) {
+        await this.auth.waitForInitialSession();
+        if (this.auth.user()) await this.refreshItineraries();
+      }
       this.ready.set(true);
     }
   }
@@ -254,7 +260,7 @@ export class TravelStore {
           revision.onsuccess = () => {
             if ((revision.result ?? 0) !== this.storageRevision) return;
             // Account itineraries stay on the server; never persist them in the shared demo cache.
-            entries.put(this.itineraryApi ? { ...next, ...restoreTripFields(structuredClone(EMPTY_STATE)) } : next, "current");
+            entries.put(this.itineraryApi ? { ...next, ...this.localTrips } : next, "current");
             entries.put(this.storageRevision + 1, "revision");
             changed = true;
           };

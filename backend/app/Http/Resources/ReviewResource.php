@@ -9,6 +9,15 @@ class ReviewResource extends JsonResource
 {
     private bool $includeHiddenPhotos = false;
 
+    private ?array $reply = null;
+
+    public function withReply(?array $reply): static
+    {
+        $this->reply = $reply;
+
+        return $this;
+    }
+
     public function withHiddenPhotos(): static
     {
         $this->includeHiddenPhotos = true;
@@ -32,8 +41,7 @@ class ReviewResource extends JsonResource
             'photoIds' => $photos->map(fn ($photo) => (string) $photo->id)->all(),
             'updatedAt' => $this->updated_at->toISOString(),
             'hidden' => $this->hidden_at !== null,
-            // Owner replies are supplied by Task 5 after its contract is integrated.
-            'reply' => null,
+            'reply' => $this->reply,
         ];
     }
 }

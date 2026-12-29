@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, signal } from "@angular/core";
+import { PlaceCover } from "./place-cover";
+import { Component, computed, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { CATEGORIES, Place, money } from "./data";
 import { mapQuery } from "./discovery";
@@ -7,7 +8,7 @@ import { TravelStore } from "./store";
 @Component({
   selector: "tg-place-card",
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, PlaceCover],
   templateUrl: "./place-card.html",
   styleUrl: "./place-card.css",
   host: { class: "didaune-ui" },
@@ -17,7 +18,6 @@ export class PlaceCard {
   readonly context = input<Record<string, string | null>>({});
   readonly store = inject(TravelStore);
   readonly money = money;
-  readonly failedPhoto = signal<string | null>(null);
   readonly isFavorite = computed(() => this.store.hasFavorite(this.place().id));
   readonly review = computed(() => this.store.ratingFor(this.place().id));
   readonly suggestedHours = computed(() => this.place().localProfile?.hours.summary || this.place().hours);

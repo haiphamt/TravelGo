@@ -141,17 +141,19 @@ class ModerationController extends Controller
         abort_unless($place, 404);
         $reviews = DB::table('reviews')->where('place_id', $place->id)->whereNull('hidden_at')->orderByDesc('id')->limit(50)->get();
 
-        return ['data' => $reviews->map(fn ($review) => $this->reviewResource($review, $place->public_id))->all()];
+        $replies = $this->workflow->visibleReplies($reviews);
+
+        return ['data' => $reviews->map(fn ($review) => $this->reviewResource($review, $place->public_id, $replies[$review->id] ?? null))->all()];
     }
 
-    private function reviewResource(object $review, string $placeId): array
+    private function reviewResource(object $review, string $placeId, ?array $reply): array
     {
         $photos = DB::table('review_photos')->where('review_id', $review->id)->whereNull('hidden_at')->orderBy('position')->orderBy('id')->get();
 
         return ['id' => (string) $review->id, 'placeId' => $placeId, 'rating' => (int) $review->rating,
             'text' => $review->text, 'visitedOn' => $review->visited_on ?? '', 'updatedAt' => CarbonImmutable::parse($review->updated_at, 'UTC')->toISOString(),
             'photos' => $photos->map(fn ($photo) => '/api/review-photos/'.$photo->id)->all(),
-            'photoIds' => $photos->map(fn ($photo) => (string) $photo->id)->all(), 'reply' => $this->workflow->visibleReply($review)];
+            'photoIds' => $photos->map(fn ($photo) => (string) $photo->id)->all(), 'reply' => $reply];
     }
 
     private function listing(Request $request, bool $queue): array
@@ -177,7 +179,8 @@ class ModerationController extends Controller
 
         $review = $item->kind === 'report' ? DB::table('reviews')->where('id', $item->payload['reviewId'])->where('place_id', $item->place_id)->whereNull('hidden_at')->first() : null;
 
-        $currentReview = $review ? $this->reviewResource($review, $item->public_place_id) : null;
+        $replies = $review ? $this->workflow->visibleReplies([$review]) : [];
+        $currentReview = $review ? $this->reviewResource($review, $item->public_place_id, $replies[$review->id] ?? null) : null;
         $photoIndex = isset($item->payload['photoId']) && $currentReview ? array_search((string) $item->payload['photoId'], $currentReview['photoIds'], true) : false;
 
         return [...$item->payload, ...($photoIndex !== false ? ['photoIndex' => $photoIndex] : []), 'id' => $item->id, 'placeId' => $item->public_place_id, 'actor' => $item->actor,

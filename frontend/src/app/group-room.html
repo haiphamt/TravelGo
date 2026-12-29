@@ -123,8 +123,16 @@
             <button type="button" class="button primary" [disabled]="busy() || !canCopy()" (click)="copyItinerary(current)">Lưu một bản lịch trình cá nhân</button>
             <a class="button secondary" routerLink="/lich-trinh">Lịch trình của tôi</a>
           </div>
-          @if (!canCopy() && store.catalogStatus() === 'ready') {
-            <p class="muted small">{{ roomGateway.enabled ? 'Tính năng lưu lịch trình cá nhân đang được hoàn thiện.' : 'Chủ phòng cần thay điểm thiếu trong danh mục trước khi tạo bản sao cá nhân.' }}</p>
+          @if (!canCopy()) {
+            @if (roomGateway.enabled && store.itineraryStorage() !== 'api') {
+              <p class="muted small">Chưa kết nối được dịch vụ lưu lịch trình. Hãy tải lại trang.</p>
+            } @else if (store.catalogStatus() === 'loading') {
+              <p class="muted small" role="status">Đang tải địa điểm để lưu lịch trình…</p>
+            } @else if (store.catalogStatus() === 'error') {
+              <button type="button" class="button secondary" (click)="store.loadCatalog()">Tải lại danh mục địa điểm</button>
+            } @else {
+              <p class="muted small">Chủ phòng cần thay điểm thiếu trong danh mục trước khi tạo bản sao cá nhân.</p>
+            }
           }
         </section>
       }
